@@ -18,12 +18,12 @@
       id: 1,
       name: 'L1 · Beginner',
       tempoLabel: 'Slow',
-      runup: 750,          // run before releasing the arrow
-      releaseToJump: 180,  // release, then jump shortly after
-      jumpToRepress: 430,  // re-press the arrow near landing
-      landMargin: 120,
-      perfect: 95,
-      good: 230,
+      runup: 600,          // run before releasing the arrow
+      releaseToJump: 120,  // release, then jump quickly after — tight burst
+      jumpToRepress: 160,  // re-press the arrow right after the jump
+      landMargin: 90,
+      perfect: 60,
+      good: 110,
       aids: { ghost: true, markers: true, metronome: true },
       unlockAccuracy: 70
     },
@@ -31,12 +31,12 @@
       id: 2,
       name: 'L2 · Improver',
       tempoLabel: 'Medium',
-      runup: 660,
-      releaseToJump: 150,
-      jumpToRepress: 390,
-      landMargin: 110,
-      perfect: 70,
-      good: 165,
+      runup: 540,
+      releaseToJump: 100,
+      jumpToRepress: 140,
+      landMargin: 85,
+      perfect: 45,
+      good: 85,
       aids: { ghost: false, markers: true, metronome: true },
       unlockAccuracy: 75
     },
@@ -44,12 +44,12 @@
       id: 3,
       name: 'L3 · Advanced',
       tempoLabel: 'Fast',
-      runup: 590,
-      releaseToJump: 125,
-      jumpToRepress: 350,
-      landMargin: 100,
-      perfect: 52,
-      good: 115,
+      runup: 480,
+      releaseToJump: 85,
+      jumpToRepress: 120,
+      landMargin: 80,
+      perfect: 34,
+      good: 62,
       aids: { ghost: false, markers: true, metronome: false },
       unlockAccuracy: 80
     },
@@ -57,12 +57,12 @@
       id: 4,
       name: 'L4 · Real',
       tempoLabel: 'Real game',
-      runup: 540,
-      releaseToJump: 100,
-      jumpToRepress: 320,
-      landMargin: 90,
-      perfect: 34, // ~2 frames @60fps
-      good: 72,
+      runup: 440,
+      releaseToJump: 70,
+      jumpToRepress: 100,
+      landMargin: 70,
+      perfect: 26, // ~1.5 frames @60fps
+      good: 45,
       aids: { ghost: false, markers: false, metronome: false },
       unlockAccuracy: 100
     }

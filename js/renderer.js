@@ -35,14 +35,26 @@
     return { W: this.canvas.width, H: this.canvas.height };
   };
 
+  // Used by app for the live timeout / result elapsed.
   Renderer.prototype._tMax = function () {
     return global.BD.levels.landTime(this.level) + 500;
+  };
+
+  // Visible time window — zoomed onto the action (the release→jump→repress burst)
+  // plus a short run-in and landing tail, so tight markers stay readable.
+  Renderer.prototype._view = function () {
+    var T = global.BD.levels.targets(this.level);
+    var land = global.BD.levels.landTime(this.level);
+    var t0 = Math.max(0, T.release - 420);
+    var t1 = land + 220;
+    return { t0: t0, t1: t1 };
   };
 
   Renderer.prototype._x = function (t) {
     var W = this.canvas.width;
     var usable = W - this.padL - this.padR;
-    return this.padL + (t / this._tMax()) * usable;
+    var v = this._view();
+    return this.padL + ((t - v.t0) / (v.t1 - v.t0)) * usable;
   };
 
   Renderer.prototype._groundY = function () { return this.canvas.height - 64; };

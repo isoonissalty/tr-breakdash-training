@@ -48,8 +48,9 @@
     this.recorder = new BD.RepRecorder();
     this.phase = 'idle';        // idle | live | result | demo
     this.result = null;
-    this.finalizeAt = null;
     this.metronomeTimers = [];
+    this.finalizeTimer = null;  // fires when a rep is complete (setTimeout, not rAF)
+    this.timeoutTimer = null;   // safety: finalize a stalled rep even if hidden
     this.demo = null;           // { start, perfectRel }
     this.remapTarget = null;    // 'dash' | 'jump' when awaiting a key
 
@@ -128,17 +129,29 @@
   App.prototype._startRep = function () {
     this.phase = 'live';
     this.result = null;
-    this.finalizeAt = null;
-    this._clearMetronome();
+    this._clearTimers();
     if (this.level.aids.metronome) this._scheduleMetronome();
+    // Safety net: if the player stalls (or the tab is hidden so rendering pauses),
+    // still resolve the rep. setTimeout fires regardless of page visibility.
+    var self = this;
+    this.timeoutTimer = setTimeout(function () {
+      if (self.phase === 'live') self._finalize();
+    }, this.renderer._tMax() + 250);
     this.dom.hint.textContent = 'Go! release → jump → re-press';
   };
 
   App.prototype._maybeFinalizeSoon = function () {
-    if (this.recorder.isComplete()) {
-      // small tail so the runner visually lands before we freeze on the result
-      this.finalizeAt = this.now() + 280;
+    if (this.recorder.isComplete() && this.finalizeTimer == null) {
+      // small tail so the runner visually lands before we settle on the result
+      var self = this;
+      this.finalizeTimer = setTimeout(function () { self._finalize(); }, 280);
     }
+  };
+
+  App.prototype._clearTimers = function () {
+    this._clearMetronome();
+    if (this.finalizeTimer != null) { clearTimeout(this.finalizeTimer); this.finalizeTimer = null; }
+    if (this.timeoutTimer != null) { clearTimeout(this.timeoutTimer); this.timeoutTimer = null; }
   };
 
   App.prototype._scheduleMetronome = function () {
@@ -161,17 +174,17 @@
   };
 
   App.prototype._resetRep = function () {
-    this._clearMetronome();
+    this._clearTimers();
     this.recorder.reset();
     this.phase = 'idle';
     this.result = null;
-    this.finalizeAt = null;
     this.held = {};
     this.dom.hint.textContent = 'Hold the DASH key (' + keyLabel(this.state.settings.dashKey) + ') to begin a rep.';
   };
 
   App.prototype._finalize = function () {
-    this._clearMetronome();
+    if (this.phase !== 'live') return; // idempotent: only resolve an active rep once
+    this._clearTimers();
     var rel = this.recorder.getRelative();
     this.result = Scorer.scoreRep(rel, this.level);
     this.phase = 'result';
@@ -261,13 +274,10 @@
     var aids = this.level.aids;
 
     if (this.phase === 'live') {
+      // Rendering only — rep completion is driven by setTimeout in _maybeFinalizeSoon
+      // / _startRep, so scoring still happens even when the tab is hidden (rAF paused).
       var elapsed = this.recorder.elapsed(now);
-      // overall timeout: if the player stalls, finalize with whatever we have
-      if (elapsed > this.renderer._tMax() && this.finalizeAt == null) this._finalize();
-      else if (this.finalizeAt != null && now >= this.finalizeAt) this._finalize();
-      else {
-        this.renderer.render({ phase: 'live', elapsed: elapsed, recorder: this.recorder, result: null, aids: aids });
-      }
+      this.renderer.render({ phase: 'live', elapsed: elapsed, recorder: this.recorder, result: null, aids: aids });
     } else if (this.phase === 'demo') {
       var de = now - this.demo.start;
       // metronome ticks during demo
@@ -283,7 +293,7 @@
       });
     } else if (this.phase === 'result') {
       this.renderer.render({
-        phase: 'result', elapsed: this.renderer._tMax(), recorder: this.recorder,
+        phase: 'result', elapsed: levels.landTime(this.level), recorder: this.recorder,
         result: this.result, aids: aids
       });
     } else {
