@@ -88,17 +88,17 @@ test('score is the mean of the three event points', function () {
 
 console.log('RepRecorder');
 
-test('captures a clean sequence relative to start', function () {
+test('captures a clean sequence (run->release->jump->run) relative to start', function () {
   var r = new RepRecorder();
-  assert.strictEqual(r.onArrowDown(1000), 'start');
-  assert.strictEqual(r.onJumpDown(1800), 'jump');
-  assert.strictEqual(r.onArrowUp(2100), 'release');
-  assert.strictEqual(r.onArrowDown(2550), 'repress');
+  assert.strictEqual(r.onArrowDown(1000), 'start'); // run
+  assert.strictEqual(r.onArrowUp(1750), 'release');  // release first
+  assert.strictEqual(r.onJumpDown(1930), 'jump');    // then jump
+  assert.strictEqual(r.onArrowDown(2360), 'repress');// then run again
   assert.ok(r.isComplete());
   var rel = r.getRelative();
-  assert.strictEqual(rel.jump, 800);
-  assert.strictEqual(rel.release, 1100);
-  assert.strictEqual(rel.repress, 1550);
+  assert.strictEqual(rel.release, 750);
+  assert.strictEqual(rel.jump, 930);
+  assert.strictEqual(rel.repress, 1360);
 });
 
 test('events before rep start are ignored', function () {

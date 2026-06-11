@@ -15,7 +15,7 @@
       if (s && s.settings && s.progress) return s;
     } catch (e) {}
     return {
-      settings: { audio: true, dashKey: 'ArrowRight', jumpKey: ' ' },
+      settings: { audio: true, dashKey: 'ArrowRight', jumpKey: 'Control' },
       progress: { bestAcc: {}, unlocked: [1] }
     };
   }
@@ -131,7 +131,7 @@
     this.finalizeAt = null;
     this._clearMetronome();
     if (this.level.aids.metronome) this._scheduleMetronome();
-    this.dom.hint.textContent = 'Go! jump → release → re-press';
+    this.dom.hint.textContent = 'Go! release → jump → re-press';
   };
 
   App.prototype._maybeFinalizeSoon = function () {
@@ -189,8 +189,8 @@
   App.prototype._showResultText = function (rel) {
     var ev = this.result.events;
     var lines = [
-      Scorer.hint('Jump', ev.jump),
       Scorer.hint('Release', ev.release),
+      Scorer.hint('Jump', ev.jump),
       Scorer.hint('Re-press', ev.repress)
     ];
     this.dom.hint.textContent = 'Score ' + this.result.score + '  ·  ' + lines.join('  ·  ') +
@@ -299,7 +299,7 @@
     this.dom.remapJump.textContent = 'Jump: ' + keyLabel(this.state.settings.jumpKey);
     if (this.phase === 'idle' && !this.remapTarget) {
       this.dom.hint.textContent = 'Hold the DASH key (' + keyLabel(this.state.settings.dashKey) +
-        ') to begin a rep, then jump → release → re-press.';
+        ') to run, then release → jump → re-press.';
     }
     this._refreshStats();
   };

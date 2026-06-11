@@ -2,10 +2,11 @@
 // All timing values are milliseconds relative to the moment the player presses
 // and holds the arrow key (rep start, t=0).
 //
+// Real break-dash order is: run -> release -> jump -> run (re-press).
 // A rep has three scored events:
-//   jump    : ideal at  runup
-//   release : ideal at  runup + jumpToRelease   (let go of the held arrow)
-//   repress : ideal at  runup + jumpToRelease + releaseToRepress (press arrow again)
+//   release : ideal at  runup                              (let go of the held arrow)
+//   jump    : ideal at  runup + releaseToJump              (press Jump / Left Ctrl)
+//   repress : ideal at  runup + releaseToJump + jumpToRepress (press arrow again)
 //
 // `perfect` is the ± window for a Perfect; `good` is the outer ± tolerance.
 // Anything outside `good` (or no input) counts as Missed.
@@ -17,9 +18,9 @@
       id: 1,
       name: 'L1 · Beginner',
       tempoLabel: 'Slow',
-      runup: 800,
-      jumpToRelease: 300,
-      releaseToRepress: 450,
+      runup: 750,          // run before releasing the arrow
+      releaseToJump: 180,  // release, then jump shortly after
+      jumpToRepress: 430,  // re-press the arrow near landing
       landMargin: 120,
       perfect: 95,
       good: 230,
@@ -30,9 +31,9 @@
       id: 2,
       name: 'L2 · Improver',
       tempoLabel: 'Medium',
-      runup: 700,
-      jumpToRelease: 260,
-      releaseToRepress: 400,
+      runup: 660,
+      releaseToJump: 150,
+      jumpToRepress: 390,
       landMargin: 110,
       perfect: 70,
       good: 165,
@@ -43,9 +44,9 @@
       id: 3,
       name: 'L3 · Advanced',
       tempoLabel: 'Fast',
-      runup: 620,
-      jumpToRelease: 220,
-      releaseToRepress: 360,
+      runup: 590,
+      releaseToJump: 125,
+      jumpToRepress: 350,
       landMargin: 100,
       perfect: 52,
       good: 115,
@@ -56,9 +57,9 @@
       id: 4,
       name: 'L4 · Real',
       tempoLabel: 'Real game',
-      runup: 560,
-      jumpToRelease: 190,
-      releaseToRepress: 330,
+      runup: 540,
+      releaseToJump: 100,
+      jumpToRepress: 320,
       landMargin: 90,
       perfect: 34, // ~2 frames @60fps
       good: 72,
@@ -68,10 +69,11 @@
   ];
 
   // Absolute target times (ms from rep start) for each scored event.
+  // Order: release -> jump -> repress.
   function targets(level) {
-    var jump = level.runup;
-    var release = jump + level.jumpToRelease;
-    var repress = release + level.releaseToRepress;
+    var release = level.runup;
+    var jump = release + level.releaseToJump;
+    var repress = jump + level.jumpToRepress;
     return { jump: jump, release: release, repress: repress };
   }
 

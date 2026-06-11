@@ -134,7 +134,7 @@
     // axis labels
     ctx.fillStyle = COL.sub;
     ctx.font = '11px ui-monospace, monospace';
-    ctx.fillText('hold arrow → jump → release → re-press', this.padL, 18);
+    ctx.fillText('run → release → jump → re-press', this.padL, 18);
   };
 
   Renderer.prototype._drawRunner = function (rel, elapsed, T, land, peak, groundY) {
