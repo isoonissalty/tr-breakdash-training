@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Break Dash Trainer · TalesRunner</title>
+  <style>
+    :root {
+      --bg: #0b0f1a;
+      --panel: #141b2d;
+      --panel-2: #1b2438;
+      --edge: #28324c;
+      --text: #cdd6f4;
+      --sub: #8492b8;
+      --accent: #ffd35c;
+      --green: #34d27a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 600px at 50% -10%, #16203a, var(--bg));
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 940px; margin: 0 auto; padding: 22px 18px 48px; }
+    header h1 { margin: 0 0 2px; font-size: 22px; letter-spacing: .2px; }
+    header p { margin: 0 0 18px; color: var(--sub); font-size: 13px; }
+    header .accent { color: var(--accent); }
+
+    .stage {
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.35);
+    }
+    canvas { width: 100%; height: 320px; display: block; border-radius: 10px; }
+
+    .hint {
+      margin-top: 10px; min-height: 20px;
+      font: 13px ui-monospace, "SF Mono", Menlo, monospace;
+      color: var(--text); background: var(--panel-2);
+      border: 1px solid var(--edge); border-radius: 8px; padding: 9px 12px;
+    }
+
+    .levels { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
+    .level-btn {
+      flex: 1 1 0; min-width: 150px; text-align: left; cursor: pointer;
+      background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--edge); border-radius: 10px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 3px; transition: .12s;
+    }
+    .level-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .level-btn.active { border-color: var(--accent); background: #20283c; box-shadow: inset 0 0 0 1px var(--accent); }
+    .level-btn.locked { opacity: .45; cursor: not-allowed; }
+    .lv-name { font-weight: 600; font-size: 13px; }
+    .lv-sub { font-size: 11px; color: var(--sub); }
+
+    .controls { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+    .controls button.tool {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--edge);
+      border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 13px;
+    }
+    .controls button.tool:hover { border-color: var(--accent); }
+    .controls .primary { background: var(--accent); color: #1a1300; border-color: var(--accent); font-weight: 600; }
+    label.toggle { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); cursor: pointer; }
+    .remap { display: flex; gap: 8px; }
+    .remap button { font: 12px ui-monospace, monospace; }
+
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .stat {
+      flex: 1 1 0; min-width: 120px; background: var(--panel); border: 1px solid var(--edge);
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .stat .n { font-size: 24px; font-weight: 700; color: var(--accent); }
+    .stat .l { font-size: 11px; color: var(--sub); text-transform: uppercase; letter-spacing: .6px; }
+
+    details.help { background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; padding: 10px 14px; color: var(--sub); font-size: 13px; }
+    details.help summary { cursor: pointer; color: var(--text); font-weight: 600; }
+    details.help ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.6; }
+    kbd { background: var(--panel-2); border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; font: 12px ui-monospace, monospace; color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Break Dash Trainer <span class="accent">· TalesRunner</span></h1>
+      <p>Hold the dash arrow, jump, then <span class="accent">release</span> and
+        <span class="accent">re-press</span> the arrow with precise timing to keep top speed.</p>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><div class="n" id="statReps">0</div><div class="l">Reps</div></div>
+      <div class="stat"><div class="n" id="statAvg">0</div><div class="l">Avg score</div></div>
+      <div class="stat"><div class="n" id="statStreak">0</div><div class="l">Streak (≥80)</div></div>
+      <div class="stat"><div class="n" id="statBest">0</div><div class="l">Best streak</div></div>
+    </div>
+
+    <div class="levels" id="levelRow"></div>
+
+    <div class="controls">
+      <button class="tool primary" id="demoBtn">▶ Demo rhythm</button>
+      <button class="tool" id="resetBtn">↺ Reset rep</button>
+      <label class="toggle"><input type="checkbox" id="audioToggle" /> Audio</label>
+      <span class="remap">
+        <button class="tool" id="remapDash">Dash/Move</button>
+        <button class="tool" id="remapJump">Jump</button>
+      </span>
+    </div>
+
+    <div class="stage">
+      <canvas id="stage" width="900" height="320"></canvas>
+      <div class="hint" id="hint">Loading…</div>
+    </div>
+
+    <p></p>
+    <details class="help">
+      <summary>How break dash works &amp; how to practice</summary>
+      <ol>
+        <li><b>Hold the dash/move arrow</b> — your runner accelerates. This starts a rep.</li>
+        <li><b>Jump</b> at the marked point.</li>
+        <li><b>Release the arrow</b> mid-air — speed is preserved while airborne.</li>
+        <li><b>Re-press the arrow</b> just before landing so you don't lose speed on contact.</li>
+      </ol>
+      <p>Each event is judged <b>Perfect / Early / Late / Missed</b> against a timing window.
+        Start on L1 (wide windows, audio + ghost help), and unlock harder levels by scoring well.
+        Press <kbd>Demo rhythm</kbd> to watch the ideal timing first. Rebind keys with the
+        Dash/Move and Jump buttons.</p>
+    </details>
+  </div>
+
+  <!-- Plain (non-module) scripts so the page works opened directly via file:// -->
+  <script src="js/levels.js"></script>
+  <script src="js/scorer.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      new BD.App({
+        canvas: $('stage'),
+        dom: {
+          levelRow: $('levelRow'),
+          demoBtn: $('demoBtn'),
+          resetBtn: $('resetBtn'),
+          audioToggle: $('audioToggle'),
+          remapDash: $('remapDash'),
+          remapJump: $('remapJump'),
+          hint: $('hint'),
+          statReps: $('statReps'),
+          statAvg: $('statAvg'),
+          statStreak: $('statStreak'),
+          statBest: $('statBest')
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # Break Dash Timing Trainer — Design
 
 **Date:** 2026-06-11
-**Status:** Approved (design), pending spec review
+**Status:** Implemented (v1)
 
 ## Purpose
 
