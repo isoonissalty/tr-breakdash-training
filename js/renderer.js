@@ -45,7 +45,7 @@
   Renderer.prototype._view = function () {
     var T = global.BD.levels.targets(this.level);
     var land = global.BD.levels.landTime(this.level);
-    var t0 = Math.max(0, T.release - 420);
+    var t0 = Math.max(0, T.release - 280);
     var t1 = land + 220;
     return { t0: t0, t1: t1 };
   };

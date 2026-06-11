@@ -18,12 +18,12 @@
       id: 1,
       name: 'L1 · Beginner',
       tempoLabel: 'Slow',
-      runup: 600,          // run before releasing the arrow
-      releaseToJump: 120,  // release, then jump quickly after — tight burst
-      jumpToRepress: 160,  // re-press the arrow right after the jump
-      landMargin: 90,
-      perfect: 60,
-      good: 110,
+      runup: 480,          // run before releasing the arrow
+      releaseToJump: 60,   // release, then jump quickly after — tight burst (~2x video)
+      jumpToRepress: 80,   // re-press the arrow right after the jump
+      landMargin: 50,
+      perfect: 45,
+      good: 80,
       aids: { ghost: true, markers: true, metronome: true },
       unlockAccuracy: 70
     },
@@ -31,12 +31,12 @@
       id: 2,
       name: 'L2 · Improver',
       tempoLabel: 'Medium',
-      runup: 540,
-      releaseToJump: 100,
-      jumpToRepress: 140,
-      landMargin: 85,
-      perfect: 45,
-      good: 85,
+      runup: 430,
+      releaseToJump: 50,
+      jumpToRepress: 70,
+      landMargin: 45,
+      perfect: 34,
+      good: 62,
       aids: { ghost: false, markers: true, metronome: true },
       unlockAccuracy: 75
     },
@@ -44,12 +44,12 @@
       id: 3,
       name: 'L3 · Advanced',
       tempoLabel: 'Fast',
-      runup: 480,
-      releaseToJump: 85,
-      jumpToRepress: 120,
-      landMargin: 80,
-      perfect: 34,
-      good: 62,
+      runup: 380,
+      releaseToJump: 42,
+      jumpToRepress: 58,
+      landMargin: 40,
+      perfect: 26,
+      good: 48,
       aids: { ghost: false, markers: true, metronome: false },
       unlockAccuracy: 80
     },
@@ -57,12 +57,12 @@
       id: 4,
       name: 'L4 · Real',
       tempoLabel: 'Real game',
-      runup: 440,
-      releaseToJump: 70,
-      jumpToRepress: 100,
-      landMargin: 70,
-      perfect: 26, // ~1.5 frames @60fps
-      good: 45,
+      runup: 340,
+      releaseToJump: 34,
+      jumpToRepress: 48,
+      landMargin: 35,
+      perfect: 19, // ~1 frame @60fps
+      good: 34,
       aids: { ghost: false, markers: false, metronome: false },
       unlockAccuracy: 100
     }
