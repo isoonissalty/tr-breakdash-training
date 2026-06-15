@@ -65,8 +65,9 @@
     .controls button.tool:hover { border-color: var(--accent); }
     .controls .primary { background: var(--accent); color: #1a1300; border-color: var(--accent); font-weight: 600; }
     label.toggle { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); cursor: pointer; }
-    .remap { display: flex; gap: 8px; }
+    .remap { display: flex; gap: 8px; align-items: center; }
     .remap button { font: 12px ui-monospace, monospace; }
+    .remap .lbl { font-size: 12px; color: var(--sub); opacity: 0.8; }
 
     .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
     .stat {
@@ -105,8 +106,9 @@
       <button class="tool" id="resetBtn">↺ Reset rep</button>
       <label class="toggle"><input type="checkbox" id="audioToggle" /> Audio</label>
       <span class="remap">
-        <button class="tool" id="remapDash">Run/Move</button>
-        <button class="tool" id="remapJump">Jump</button>
+        <span class="lbl">⌨ click to rebind →</span>
+        <button class="tool" id="remapDash" title="Click, then press a key to rebind Run/Move">Run/Move</button>
+        <button class="tool" id="remapJump" title="Click, then press a key to rebind Jump">Jump</button>
       </span>
     </div>
 
