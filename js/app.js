@@ -84,7 +84,7 @@
 
   App.prototype._beginRemap = function (which) {
     this.remapTarget = which;
-    this.dom.hint.textContent = 'Press a key to bind ' + (which === 'dash' ? 'DASH/MOVE' : 'JUMP') + '…';
+    this.dom.hint.textContent = 'Press a key to bind ' + (which === 'dash' ? 'RUN/MOVE' : 'JUMP') + '…';
   };
 
   App.prototype._onKeyDown = function (e) {
@@ -179,7 +179,7 @@
     this.phase = 'idle';
     this.result = null;
     this.held = {};
-    this.dom.hint.textContent = 'Hold the DASH key (' + keyLabel(this.state.settings.dashKey) + ') to begin a rep.';
+    this.dom.hint.textContent = 'Hold the RUN key (' + keyLabel(this.state.settings.dashKey) + ') to begin a rep.';
   };
 
   App.prototype._finalize = function () {
@@ -305,10 +305,10 @@
   App.prototype._refreshUI = function () {
     this._renderLevelButtons();
     this.dom.audioToggle.checked = this.audio.enabled;
-    this.dom.remapDash.textContent = 'Dash/Move: ' + keyLabel(this.state.settings.dashKey);
+    this.dom.remapDash.textContent = 'Run/Move: ' + keyLabel(this.state.settings.dashKey);
     this.dom.remapJump.textContent = 'Jump: ' + keyLabel(this.state.settings.jumpKey);
     if (this.phase === 'idle' && !this.remapTarget) {
-      this.dom.hint.textContent = 'Hold the DASH key (' + keyLabel(this.state.settings.dashKey) +
+      this.dom.hint.textContent = 'Hold the RUN key (' + keyLabel(this.state.settings.dashKey) +
         ') to run, then release → jump → re-press.';
     }
     this._refreshStats();
